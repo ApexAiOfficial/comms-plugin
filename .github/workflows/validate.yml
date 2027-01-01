@@ -14,8 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # The versions the plugin is tested with. Raise them deliberately, after a local run.
-  CLAUDE_CODE_VERSION: "2.1.358"
+  # The versions the plugin is tested with, here and under claude-code. Raise them deliberately, after a local run.
   CODEX_VERSION: "0.157.1"
   # A missing Claude Code or Codex fails its tests here, where a local run skips them.
   REQUIRE_HOSTS: "1"
@@ -43,6 +42,13 @@ jobs:
   claude-code:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest version that plugins/comms/README.md promises, and the newest one tried.
+        version: ["2.1.275", "2.1.358"]
+    env:
+      CLAUDE_CODE_VERSION: ${{ matrix.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:

@@ -10,7 +10,7 @@ import json
 import re
 
 import pytest
-from conftest import PLUGIN, TOOLS, flat, skill_file
+from conftest import PLUGIN, ROOT, TOOLS, flat, skill_file
 from mcp_probe import Standin
 from probe_workspace import ident
 
@@ -92,6 +92,26 @@ def test_the_support_settings_tool_takes_every_notice() -> None:
     arguments = TOOLS["update_support_settings"]["inputSchema"]["properties"]
     notices = {name for name in arguments if name.startswith("notify_")}
     assert notices == {"notify_new_conversations", "notify_escalations", "notify_wrote_again", "notify_waiting"}
+
+
+def test_no_text_calls_an_unknown_outcome_of_an_approval_failed() -> None:
+    """An approval that was used and whose ``outcome`` is ``unknown`` or still empty may have run."""
+    [row] = [line for line in skill_file("approvals").read_text(encoding="utf-8").splitlines()
+             if line.startswith("| `outcome` `unknown`")]
+    assert "or still empty after `executed`" in row and "Nobody knows whether it ran" in row
+    assert not re.search(r"\bit failed\b", row, re.I)
+    report = flat(skill_file("approval-round").read_text(encoding="utf-8")).split("## Report")[1]
+    assert re.search(r"\bunknown, with what a person has to look at\b", report)
+
+
+def test_every_text_about_a_draft_by_the_workspaces_ai_says_that_it_is_not_available() -> None:
+    """Three files name it. A reader of one of them must not learn something else than in the others."""
+    said = {path: [line for line in path.read_text(encoding="utf-8").splitlines()
+                   if line.startswith("|") and re.search(r"draft_reply|own AI for a draft", line)]
+            for path in (ROOT / "README.md", skill_file("reply"), skill_file("setup"))}
+    assert [len(lines) for lines in said.values()] == [2, 1, 1]
+    for path, lines in said.items():
+        assert all("(not available in the beta yet)" in line for line in lines), path.name
 
 
 def test_the_reply_skill_reads_an_unknown_delivery_as_perhaps_delivered() -> None:

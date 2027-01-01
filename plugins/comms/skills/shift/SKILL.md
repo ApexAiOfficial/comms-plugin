@@ -30,7 +30,7 @@ Load the **comms**, **reply** and **reply-queue** skills first: their rules hold
 
 1. Work a round as the **reply-queue** skill says. Before every `reply`, make its two checks with `get_conversation`:
    for an earlier reply whose delivery is `unknown` or `sending`, and for a `version` that changed since you read the
-   context.
+   context. A chat that somebody answered meanwhile is done: count it, and do not answer it too.
 2. After each round, read the conversations you answered again and note the state of each reply.
 3. Read the queue again. Answer a customer a second time only when they wrote something new and your first
    answer was `sent`.
@@ -48,6 +48,6 @@ Load the **comms**, **reply** and **reply-queue** skills first: their rules hold
 ## Report
 
 One table with a line for each customer: the conversation, what they wanted, what you did, and the state
-(accepted, delivered as far as the tools say, waits for approval, left to a person). Under it: what waits for
-approval and where, what is left in the queue, and the questions you could not answer, so that the team can add
-them to the articles on the console's **Knowledge** page or to the saved replies.
+(accepted, delivered as far as the tools say, waits for approval, answered by somebody else, left to a person). Under
+it: what waits for approval and where, what is left in the queue, and the questions you could not answer, so that the
+team can add them to the articles on the console's **Knowledge** page or to the saved replies.

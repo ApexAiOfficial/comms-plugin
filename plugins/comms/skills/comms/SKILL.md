@@ -111,7 +111,7 @@ An error starts with a code in brackets. Say what it means in plain words.
 
 | Code | What to do |
 | --- | --- |
-| `conversation_version_conflict`, `note_version_conflict` | It changed since you read it. Read it again before you decide |
+| `conversation_version_conflict`, `note_version_conflict` | It changed since you read it. Read it again before you decide. Before a reply, also see whether the customer still waits; the **reply** skill says how |
 | `validation_error` | The message or its reason names the argument. Correct that one |
 | `rate_limited`, `temporarily_unavailable`, `approval_queue_full` | Nothing ran. Try later, after the time it names |
 | `provider_failure` | It was not sent, unless the message says that it may have been: then the outcome is unknown |

@@ -19,11 +19,11 @@ when the user says that it is approved. Calling it too early does no harm: it an
 | You see | Say and do |
 | --- | --- |
 | `pending` | It still waits. Give the `approval_url`, say who may decide (the **comms** skill has it), and stop. Ask again when the user says so, or after `retry_after_seconds` |
-| `executed` | It ran. Say what ran, from the answer. For a reply or a message, name its delivery state |
+| `executed` | The approval was used, and `outcome` says how that ended. `executed`: it ran. Say what ran, from the answer; for a reply or a message, name its delivery state. `refused`: nothing ran, and `outcome_code` says why |
+| `outcome` `unknown`, or still empty after `executed` | Nobody knows whether it ran. Report it as unknown, never as failed or as done. For a reply or a message, a person looks at the conversation or the sent messages before anything is prepared or sent again. For any other change, read first what it would have changed |
 | `approval_declined` | A person said no. That is final: do not prepare the same action again |
-| `approval_stale` | Something it names changed, for example the recipient, a tag or a setting. Read it again and prepare a new action |
+| `approval_stale` | Something it names changed, for example the recipient, a tag or a setting. Read it again and prepare a new action. For a reply, only if the customer still waits; the **reply** skill says how to see that |
 | `confirmation_invalid`, `expired` | Too late, already used, or approved by somebody who may not any more. Look at `approval_status`; prepare it again only if the user still wants it |
-| `outcome` `unknown` | It failed after the approval was used. Look at the conversation or the sent messages before you prepare anything again |
 
 While an action waits, do not prepare it a second time: the same request returns the one that waits already. At
 most 20 actions of one key can wait at once.

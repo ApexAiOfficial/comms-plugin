@@ -171,28 +171,14 @@ class Workspace:
               channel: str = "telegram_business", delivery: str = "sent") -> None:
         key, messages, events = ident(name), [], []
         for number, (direction, text, minutes) in enumerate(lines):
-            inbound = direction == "inbound"
-            message = {"communication_id": ident(f"{name}-{number}"), "direction": direction,
-                       "status": "RECEIVED" if inbound else ("SENT" if delivery == "sent" else "PENDING"),
-                       "provenance": None if inbound else "human", "author_user_id": None,
-                       "author_credential_id": None, "gate_reason_code": None, "edited_at": None,
-                       "deleted_at": None, "deleted_in_telegram": False, "fetched_late": False, "email": None,
-                       "created_at": self.ago(minutes=minutes), "media": [], "edit_history": []}
-            message |= customer(text) if inbound else {"text": text}
-            if inbound and channel == "email":
+            message, event = self._said(name, number, direction, text, self.ago(minutes=minutes), delivery)
+            if direction == "inbound" and channel == "email":
                 message["email"] = self._mail()
-            if inbound and name == "unknown":
+            if direction == "inbound" and name == "unknown":
                 message["media"] = [{"id": ident("picture"), "index": 0, "status": "stored", "size_bytes": 68,
                                      "content_type": "image/png", "disposition": "inline"}]
             messages.append(message)
-            events.append({
-                "id": ident(f"{name}-event-{number}"), "kind": "inbound_message" if inbound else "reply",
-                "status_before": None, "status_after": "open" if inbound else "waiting_on_customer",
-                "handoff_before": None, "handoff_after": "automation", "provenance": None if inbound else "human",
-                "reply_outcome": None if inbound else ("sent" if delivery == "sent" else "pending"),
-                "delivery": None if inbound else self._delivery(delivery),
-                "actor_type": "customer" if inbound else "user", "after_hours": False,
-                "conversation_version": number + 1, "created_at": self.ago(minutes=minutes), "completed_at": None})
+            events.append(event)
         last = [m["created_at"] for m in messages if m["direction"] == "inbound"][-1]
         self.conversations[key] = {
             "id": key, "channel": channel, "contact_id": ident(who), "customer": "Telegram customer",
@@ -201,6 +187,25 @@ class Workspace:
             "last_inbound_at": last, "last_message_at": messages[-1]["created_at"],
             "status_changed_at": messages[-1]["created_at"], "whatsapp_window_expires_at": None}
         self.messages[key], self.events[key] = messages, events
+
+    def _said(self, name: str, number: int, direction: str, text: str, at: str, delivery: str) -> tuple[dict, dict]:
+        """One message of a chat, and its event: the customer's, or a person's answer."""
+        inbound = direction == "inbound"
+        message = {"communication_id": ident(f"{name}-{number}"), "direction": direction,
+                   "status": "RECEIVED" if inbound else ("SENT" if delivery == "sent" else "PENDING"),
+                   "provenance": None if inbound else "human", "author_user_id": None,
+                   "author_credential_id": None, "gate_reason_code": None, "edited_at": None,
+                   "deleted_at": None, "deleted_in_telegram": False, "fetched_late": False, "email": None,
+                   "created_at": at, "media": [], "edit_history": []}
+        message |= customer(text) if inbound else {"text": text}
+        event = {"id": ident(f"{name}-event-{number}"), "kind": "inbound_message" if inbound else "reply",
+                 "status_before": None, "status_after": "open" if inbound else "waiting_on_customer",
+                 "handoff_before": None, "handoff_after": "automation", "provenance": None if inbound else "human",
+                 "reply_outcome": None if inbound else ("sent" if delivery == "sent" else "pending"),
+                 "delivery": None if inbound else self._delivery(delivery),
+                 "actor_type": "customer" if inbound else "user", "after_hours": False,
+                 "conversation_version": number + 1, "created_at": at, "completed_at": None}
+        return message, event
 
     @staticmethod
     def _mail() -> dict:
@@ -239,6 +244,22 @@ class Workspace:
         if role != "workspace_admin" and not (role == "operator" and operator_may):
             raise PermissionError(f"an {role} may not decide this")
         self.approvals[confirmation_id]["approval"] |= {"status": decision, "decided_at": self.ago()}
+
+    def person_answers(self, conversation_id: str, text: str) -> None:
+        """What a member does in the console while the agent still writes: the answer is taken by the provider."""
+        self._happens(conversation_id, "outbound", text, "waiting_on_customer")
+
+    def customer_writes(self, conversation_id: str, text: str) -> None:
+        """The customer writes again."""
+        self._happens(conversation_id, "inbound", text, "open")
+        self.conversations[conversation_id]["last_inbound_at"] = self.ago()
+
+    def _happens(self, key: str, direction: str, text: str, status: str) -> None:
+        talk = self.conversations[key]
+        talk |= {"version": talk["version"] + 1, "status": status, "last_message_at": self.ago()}
+        message, event = self._said(key, len(self.messages[key]), direction, text, self.ago(), "sent")
+        self.messages[key].append(message)
+        self.events[key].append(event | {"conversation_version": talk["version"]})
 
     def call(self, tool: str, arguments: dict[str, Any]) -> Any:
         """Answer one call whose arguments fit the tool's schema, or raise ``Refusal``."""

@@ -38,4 +38,5 @@ in the console or on the card in Telegram.
 ## Report
 
 A table: the action, the decision, and what happened (ran, with the delivery state for a reply; declined; expired;
-failed, with the code). Then what still waits and until when.
+refused, with the code; unknown, with what a person has to look at). Never call an unknown outcome failed or done. Then
+what still waits and until when.

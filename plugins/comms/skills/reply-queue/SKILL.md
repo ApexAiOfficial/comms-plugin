@@ -27,12 +27,16 @@ It is made for answers under a reply grant; without one, each answer waits for a
 4. Then read the chat with `get_conversation`, because the queue and the context do not show this: if the newest
    reply in its `events` has the `delivery.state` `unknown` or `sending`, or the `reply_outcome` `pending`, do not
    answer, even though the customer wrote again. `escalate` it or leave it to people, and name it in the report.
-   Compare its `version` with the one `get_reply_context` gave. If they differ, the customer or somebody else acted
-   meanwhile: go back to step 3 and write the answer anew.
-5. Call `reply` with the `version` from step 4 as `expected_version`, only when both reads gave the same one. On
-   `conversation_version_conflict`, start again at step 3.
+   Compare its `version` with the one `get_reply_context` gave. If they differ, the chat changed while you wrote: do
+   not send this answer.
+5. Call `reply` with the `version` from step 4 as `expected_version`, only when both reads gave the same one.
 6. An answer with an `approval` means that no grant covers this reply. Nothing was sent. Go on, and report it at
    the end.
+
+**When the chat changed** (the versions differ, or the answer is `conversation_version_conflict`), read it again with
+`get_conversation`. Go back to step 3 and write the answer anew only if it is still `open`, no person has it and the
+customer still waits; the **reply** skill says how to see that. Otherwise skip it, and name in the report who or what
+answered.
 
 Write no disclosure such as "I am an AI": when the workspace wants one, Comms adds it. A link, phone number or
 email address passes only if the workspace has published it on the console's **Knowledge** page, in its business
@@ -56,4 +60,4 @@ The queue and a refused reply name the same rules:
 - Any other refusal is about the customer. Leave the conversation to people and go on to the next one.
 
 End with a report: accepted for delivery, waiting for approval and where, unknown deliveries that a person must
-look at, and left to people and why.
+look at, answered meanwhile and by whom, and left to people and why.

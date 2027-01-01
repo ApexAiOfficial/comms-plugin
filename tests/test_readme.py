@@ -58,8 +58,11 @@ def test_the_numbers_are_right() -> None:
 
 def test_the_versions_are_this_release_and_the_tested_hosts() -> None:
     workflow = (ROOT / ".github" / "workflows" / "validate.yml").read_text(encoding="utf-8")
-    hosts = [re.search(rf'{name}_VERSION: "([\d.]+)"', workflow).group(1) for name in ("CLAUDE_CODE", "CODEX")]
-    assert f"Version {VERSION} of the plugin was tested with Claude Code {hosts[0]} and Codex {hosts[1]}." in README
+    oldest, newest = re.search(r'^        version: \["([\d.]+)", "([\d.]+)"\]$', workflow, re.M).groups()
+    codex = re.search(r'CODEX_VERSION: "([\d.]+)"', workflow).group(1)
+    tested = f"tested with Claude Code {oldest} and {newest}, and with Codex {codex}."
+    assert f"Version {VERSION} of the plugin was {tested}" in flat(README)
+    assert f"in Claude Code {oldest} or later:" in (PLUGIN / "README.md").read_text(encoding="utf-8")
     assert f"ApexAiOfficial/comms-plugin#v{VERSION}`" in README
 
 
