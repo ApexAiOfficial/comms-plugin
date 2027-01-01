@@ -74,7 +74,7 @@ Each request needs its scopes. The [tool reference](#tool-reference) lists them.
 
 - A Comms workspace in the beta, with a Telegram Business account connected to it.
 - An administrator of that workspace, who creates the agent key.
-- Claude Code or Codex. Version 0.2.0 of the plugin was tested with Claude Code 2.1.358 and Codex 0.157.1.
+- Claude Code or Codex. Version 0.2.1 of the plugin was tested with Claude Code 2.1.358 and Codex 0.157.1.
 
 ## Get an invitation
 
@@ -130,7 +130,7 @@ Then start `claude` and enter the address and the key that Comms gave you for yo
 
 Restart Claude Code. Ask "Check my Comms connection": the agent calls `whoami` and says what the key may do.
 
-To stay on one release, add its tag: `claude plugin marketplace add ApexAiOfficial/comms-plugin#v0.2.0`.
+To stay on one release, add its tag: `claude plugin marketplace add ApexAiOfficial/comms-plugin#v0.2.1`.
 
 While you type the key, the field shows only its last characters, so do not enter it while you share your screen. Claude
 Code may also offer `--config KEY=VALUE`. Do not give the key that way: it would stay in your shell's history.
@@ -311,7 +311,7 @@ approval" means that a person decides first; "daily allowance" and grants are ex
 | --- | --- | --- | --- |
 | `reply` | Answer a customer in an existing conversation | `conversations:reply` and `conversations:read`; inside a `reply` grant, `conversations:reply` is enough | Waits for approval, or at once inside a `reply` grant |
 | `prepare_reply` | Prepare the answer for a person to check, whatever the key's grants say | `conversations:reply` | Waits for approval |
-| `draft_reply` | Ask the workspace's own AI for a draft | `conversations:reply` and `conversations:read` | At once; sends nothing |
+| `draft_reply` | Ask the workspace's own AI for a draft (not available in the beta yet) | `conversations:reply` and `conversations:read` | At once; sends nothing |
 
 ### Working a conversation
 

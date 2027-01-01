@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import re
+import sys
 
 import pytest
 from conftest import PLUGIN, ROOT, tracked_files
@@ -33,8 +35,11 @@ FORBIDDEN = {
     "a ticket or a pull request": r"\b(?!UTF-|SHA-)[A-Z]{1,5}-[0-9]+\b|(?<![\w&/])#[0-9]{2,5}\b",
     "a key": r"\b[a-z]{2,6}[-_](?=[A-Za-z]*[0-9])[A-Za-z0-9]{16,}\b|Bearer [A-Za-z0-9_\-]{12,}",
 }
-#: The product is written Comms Bot, or Comms. Another spelling is a name from somewhere else.
-OTHER_SPELLING = re.compile(r"(?i)comms[-_]" + r"bot")
+#: Names that no public file may hold, as sha256 digests of each in lower case with "-" between its words. Digests, so
+#: that this file does not tell them.
+PRIVATE_NAMES = {
+    "ae18f919d5c0e423d4af5c0c83c807fd78c2d0bc7d778f0549a543f1b2247a44",
+}
 REQUIRED = ["README.md", "LICENSE", "NOTICE", "SECURITY.md", "CONTRIBUTING.md", "CHANGELOG.md", "docs/testing.md",
             ".github/ISSUE_TEMPLATE/bug.yml", ".github/ISSUE_TEMPLATE/idea.yml", ".github/ISSUE_TEMPLATE/config.yml",
             ".github/workflows/validate.yml"]
@@ -42,6 +47,23 @@ REQUIRED = ["README.md", "LICENSE", "NOTICE", "SECURITY.md", "CONTRIBUTING.md", 
 
 def name(path) -> str:
     return str(path.relative_to(ROOT))
+
+
+def digest(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def private_lines(text: str) -> list[int]:
+    """The lines that hold a private name: whole words joined by ``-`` or ``_``, alone or inside a longer name, in any
+    case. Only the numbers, so that a failure does not print the name."""
+    found = []
+    for number, line in enumerate(text.splitlines(), 1):
+        for token in re.findall(r"[a-z0-9]+(?:[-_]+[a-z0-9]+)+", line.lower()):
+            words = re.split(r"[-_]+", token)
+            names = {"-".join(words[start:end]) for end in range(2, len(words) + 1) for start in range(end - 1)}
+            if any(digest(joined) in PRIVATE_NAMES for joined in names):
+                found.append(number)
+    return found
 
 
 @pytest.mark.parametrize("path", TEXTS, ids=name)
@@ -82,9 +104,22 @@ def test_every_mcp_address_is_an_example(path) -> None:
 
 
 @pytest.mark.parametrize("path", FILES, ids=name)
-def test_the_product_has_one_name(path) -> None:
-    assert not OTHER_SPELLING.search(name(path))
-    assert OTHER_SPELLING.findall(path.read_text(encoding="utf-8")) == []
+def test_no_file_or_file_name_holds_a_private_name(path) -> None:
+    in_its_name = bool(private_lines(name(path)))
+    assert not in_its_name
+    assert private_lines(path.read_text(encoding="utf-8")) == []
+
+
+def test_the_private_name_check_notices_each_spelling(monkeypatch) -> None:
+    """A public name stands in for the private ones."""
+    assert PRIVATE_NAMES and all(re.fullmatch(r"[0-9a-f]{64}", one) for one in PRIVATE_NAMES)
+    assert private_lines("Comms Bot, comms-plugin, plugin_comms and comms@comms-plugin") == []
+    monkeypatch.setattr(sys.modules[__name__], "PRIVATE_NAMES", {digest("reply-queue")})
+    for wrong in ("reply-queue", "reply_queue", "REPLY_QUEUE_DIR", "Reply-Queue", "my-reply_queue-v2", "reply__queue",
+                  "ApexAiOfficial/reply-queue.git", "lib/reply_queue/main.py"):
+        assert private_lines(f"fine\n{wrong}\n") == [2], wrong
+    for fine in ("Reply queue", "reply-queues", "autoreply-queue", "reply-the-queue"):
+        assert private_lines(fine) == [], fine
 
 
 @pytest.mark.parametrize("path", [path for path in OURS if path.suffix == ".md"], ids=name)

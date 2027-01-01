@@ -4,6 +4,13 @@ All notable changes to this plugin are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## 0.2.1 (2027-01-01)
+
+It follows the same MCP tool contract as 0.2.0, 1.11.1.
+
+- The README's tool reference says that `draft_reply` is not available in the beta yet. The tool itself is unchanged,
+  and the `reply` skill already explains its refusal.
+
 ## 0.2.0 (2027-01-01)
 
 The first public release. It follows the server's MCP tool contract 1.11.1.
