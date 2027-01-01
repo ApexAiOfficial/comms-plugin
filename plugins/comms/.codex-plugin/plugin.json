@@ -1,0 +1,44 @@
+{
+  "name": "comms",
+  "version": "0.2.0",
+  "description": "Work a Comms Bot inbox from your coding agent: read, answer, hand over and tidy customer chats, with a person approving what matters. Comms is an invitation-only beta on Telegram Business.",
+  "author": {
+    "name": "ApexAiOfficial",
+    "email": "support@apexaiofficial.com",
+    "url": "https://github.com/ApexAiOfficial"
+  },
+  "homepage": "https://github.com/ApexAiOfficial/comms-plugin",
+  "repository": "https://github.com/ApexAiOfficial/comms-plugin",
+  "license": "Apache-2.0",
+  "keywords": [
+    "comms",
+    "comms bot",
+    "customer-support",
+    "shared-inbox",
+    "telegram-business",
+    "mcp"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.codex-mcp.json",
+  "interface": {
+    "displayName": "Comms",
+    "shortDescription": "Work a Comms customer inbox",
+    "longDescription": "Skills for working a Comms Bot inbox: the reply queue, single chats, contacts, saved replies, approvals, summaries and workspace settings. You add your workspace's MCP address and agent key to Codex yourself; the README shows how.",
+    "developerName": "ApexAiOfficial",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/ApexAiOfficial/comms-plugin",
+    "defaultPrompt": [
+      "What is waiting in Comms?",
+      "Work through the Comms reply queue with me.",
+      "Summarize last week's customer chats in Comms."
+    ],
+    "brandColor": "#1F6F5C",
+    "composerIcon": "./assets/icon.svg",
+    "logo": "./assets/icon.svg"
+  }
+}

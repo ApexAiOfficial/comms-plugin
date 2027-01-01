@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "comms",
+  "displayName": "Comms",
+  "version": "0.2.0",
+  "description": "Work a Comms Bot inbox from your coding agent: read, answer, hand over and tidy customer chats, with a person approving what matters. Comms is an invitation-only beta on Telegram Business.",
+  "author": {
+    "name": "ApexAiOfficial",
+    "email": "support@apexaiofficial.com",
+    "url": "https://github.com/ApexAiOfficial"
+  },
+  "homepage": "https://github.com/ApexAiOfficial/comms-plugin",
+  "repository": "https://github.com/ApexAiOfficial/comms-plugin",
+  "license": "Apache-2.0",
+  "keywords": [
+    "comms",
+    "comms bot",
+    "customer-support",
+    "shared-inbox",
+    "telegram-business",
+    "mcp"
+  ],
+  "userConfig": {
+    "mcp_url": {
+      "type": "string",
+      "title": "Comms MCP address",
+      "description": "The address ApexAi gives your workspace, on the Developers page of your Comms console. It ends in /mcp. Use https:// for any address that is not on this machine.",
+      "required": true
+    },
+    "agent_key": {
+      "type": "string",
+      "title": "Comms agent key",
+      "description": "A key for \"An AI agent (MCP)\" from the API credentials page of your Comms console. Claude Code keeps it out of its settings files. While you type, the field shows only its last characters.",
+      "sensitive": true,
+      "required": true
+    }
+  }
+}

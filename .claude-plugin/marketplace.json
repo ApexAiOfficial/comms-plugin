@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "comms-plugin",
+  "description": "The Comms Bot plugin for Claude Code and OpenAI Codex, by ApexAiOfficial.",
+  "owner": {
+    "name": "ApexAiOfficial",
+    "email": "support@apexaiofficial.com"
+  },
+  "plugins": [
+    {
+      "name": "comms",
+      "source": "./plugins/comms",
+      "description": "Work a Comms Bot inbox from your coding agent: read, answer, hand over and tidy customer chats, with a person approving what matters. Comms is an invitation-only beta on Telegram Business.",
+      "category": "productivity"
+    }
+  ]
+}
