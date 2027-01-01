@@ -26,7 +26,7 @@ body:
     attributes:
       label: Versions
       description: The plugin's version, and `claude --version` or `codex --version`
-      placeholder: "plugin 0.2.0, Claude Code 2.1.358, Linux"
+      placeholder: "plugin 0.2.1, Claude Code 2.1.358, Linux"
     validations:
       required: true
   - type: checkboxes

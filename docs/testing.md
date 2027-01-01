@@ -15,11 +15,12 @@ No test needs a Comms workspace, a real key or a model. What each file holds:
 | `test_standin.py` | The stand-in server and the contract disagree, or work against it ends differently from what the skills say |
 | `test_readme.py` | The README's tables, commands, links or version drift from the skills and the contract |
 | `test_manifests.py` | The manifests disagree, or the key could travel another way |
-| `test_repository.py` | Something private, a key, an unpinned action or a wrong runner gets into a file |
+| `test_repository.py` | Something private, a key, an unpinned action or a wrong runner gets into a file. It names the file by its place in `git ls-files`, and the lines, never what it found |
 | `test_claude_code.py`, `test_codex.py` | The plugin does not install or connect, or the key lands where it should not |
 
 The last two start the real `claude` and `codex` with empty temporary configurations. Without these programs they are
-skipped; `REQUIRE_HOSTS=1` makes that a failure, as the workflow does.
+skipped; `REQUIRE_HOSTS=1` makes that a failure, as the workflow does. The workflow runs the Claude Code tests with the
+oldest version the plugin's README promises and with the newest one tried.
 
 ## The contract
 

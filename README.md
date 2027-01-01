@@ -74,7 +74,8 @@ Each request needs its scopes. The [tool reference](#tool-reference) lists them.
 
 - A Comms workspace in the beta, with a Telegram Business account connected to it.
 - An administrator of that workspace, who creates the agent key.
-- Claude Code or Codex. Version 0.2.0 of the plugin was tested with Claude Code 2.1.358 and Codex 0.157.1.
+- Claude Code or Codex. Version 0.2.1 of the plugin was tested with Claude Code 2.1.275 and 2.1.358, and with Codex
+  0.157.1.
 
 ## Get an invitation
 
@@ -98,7 +99,7 @@ A key's scopes never change. For more scopes, create a new key and revoke the ol
 | Scope | Lets your agent |
 | --- | --- |
 | `conversations:read` | List, search and read conversations and their pictures; see the counts, the reply queue, the shared tags and the saved replies |
-| `conversations:reply` | Reply, or prepare a reply. To reply without a `reply` grant, or to ask the workspace's own AI for a draft, the key also needs `conversations:read` |
+| `conversations:reply` | Reply, or prepare a reply. To reply without a `reply` grant, or to ask the workspace's own AI for a draft (not available in the beta yet), the key also needs `conversations:read` |
 | `conversations:manage` | Escalate, hand off, resolve, assign, reopen, note and tag conversations |
 | `communications:read` | Read sent and received messages, their delivery and the message templates |
 | `communications:send` | Prepare a new SMS, WhatsApp or email message (not available in the beta yet) |
@@ -130,7 +131,7 @@ Then start `claude` and enter the address and the key that Comms gave you for yo
 
 Restart Claude Code. Ask "Check my Comms connection": the agent calls `whoami` and says what the key may do.
 
-To stay on one release, add its tag: `claude plugin marketplace add ApexAiOfficial/comms-plugin#v0.2.0`.
+To stay on one release, add its tag: `claude plugin marketplace add ApexAiOfficial/comms-plugin#v0.2.1`.
 
 While you type the key, the field shows only its last characters, so do not enter it while you share your screen. Claude
 Code may also offer `--config KEY=VALUE`. Do not give the key that way: it would stay in your shell's history.
@@ -311,7 +312,7 @@ approval" means that a person decides first; "daily allowance" and grants are ex
 | --- | --- | --- | --- |
 | `reply` | Answer a customer in an existing conversation | `conversations:reply` and `conversations:read`; inside a `reply` grant, `conversations:reply` is enough | Waits for approval, or at once inside a `reply` grant |
 | `prepare_reply` | Prepare the answer for a person to check, whatever the key's grants say | `conversations:reply` | Waits for approval |
-| `draft_reply` | Ask the workspace's own AI for a draft | `conversations:reply` and `conversations:read` | At once; sends nothing |
+| `draft_reply` | Ask the workspace's own AI for a draft (not available in the beta yet) | `conversations:reply` and `conversations:read` | At once; sends nothing |
 
 ### Working a conversation
 
@@ -467,7 +468,7 @@ tools do the writing.
 | One tool is missing | The key lacks its scope | Find the scope in the [tool reference](#tool-reference); create a new key with it |
 | "It waits for approval", and nothing happens | Nobody decided yet | Open the link, or **Approvals** in the console |
 | The approval expired | An hour passed, or it was approved and not run in time | Ask the agent to prepare it again |
-| `conversation_version_conflict` | The customer wrote again, or somebody acted | The agent reads the chat again before it answers |
+| `conversation_version_conflict` | The customer wrote again, or somebody acted | The agent reads the chat again, and answers only if the customer still waits |
 | `conversation_owned_by_human` | A person has the chat | Leave it to them, or hand it back to automation |
 | `trust_safety_denied` | An opt-out, a block, or Telegram's 24 hours | Final for the agent. The message says which |
 | `conversation_window_closed` | Telegram's 24 hours are over | No template helps on Telegram. The customer has to write again |

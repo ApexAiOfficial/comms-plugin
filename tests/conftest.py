@@ -35,10 +35,17 @@ TOOLS = {tool["name"]: tool for tool in CONTRACT["tools"]}
 VERSION = json.loads((PLUGIN / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))["version"]
 
 
-def tracked_files() -> list[Path]:
-    """What the repository publishes: every file Git tracks, or is about to after ``git add``."""
+def published() -> list[Path]:
+    """What the repository publishes: every file Git tracks, or is about to after ``git add``, in Git's order."""
     listed = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
-    return [ROOT / name for name in listed.split("\0") if name and (ROOT / name).is_file()]
+    return [ROOT / name for name in listed.split("\0") if name]
+
+
+def text_of(path: Path) -> str:
+    """What Git publishes of a file: its text, or where a symbolic link leads. A file just deleted has none."""
+    if path.is_symlink():
+        return str(path.readlink())
+    return path.read_bytes().decode("utf-8", "replace") if path.is_file() else ""
 
 
 def commands(section: str, program: str = "claude") -> list[list[str]]:

@@ -35,6 +35,26 @@ RULES = {
         "reply", "If the user asked for a draft, show it and stop: `reply` may send at once."),
     "the queue skips a chat whose last answer may have arrived": (
         "reply-queue", "do not answer, even though the customer wrote again. `escalate` it or leave it to people"),
+    "a new answer needs a customer who still waits": (
+        "reply", "Write a new reply only if **the customer still waits:** their newest message (`direction` `inbound`) "
+                 "is newer than the newest answer, whoever or whatever wrote it. An answer that is queued or on its "
+                 "way counts; one that failed or was refused does not."),
+    "the queue does not answer a chat somebody else answered": (
+        "reply-queue", "write the answer anew only if it is still `open`, no person has it and the customer still "
+                       "waits; the **reply** skill says how to see that. Otherwise skip it, and name in the report who "
+                       "or what answered."),
+    "a shift does not either": (
+        "shift", "A chat that somebody answered meanwhile is done: count it, and do not answer it too."),
+    "an unknown outcome of an approval is neither failed nor done": (
+        "approvals", "Nobody knows whether it ran. Report it as unknown, never as failed or as done. For a reply or a "
+                     "message, a person looks at the conversation or the sent messages before anything is prepared or "
+                     "sent again."),
+    "the report on a round of approvals says unknown too": (
+        "approval-round", "unknown, with what a person has to look at). Never call an unknown outcome failed or done."),
+    "the workspace's own AI gives no draft in the beta": (
+        "reply", "**`draft_reply` is not available in the beta yet.** It gives no draft, and `reason` is "
+                 "`not_configured`. When the user asks for a draft from the workspace's own AI, say so, and write the "
+                 "draft yourself from the conversation."),
     "a shift does too": (
         "shift", "**An unknown delivery:** do not answer, even when the customer writes again."),
     "a single answer does too": (
@@ -65,6 +85,8 @@ RULES = {
     "an unknown email goes to a person": (
         "reply", "or when an email from the customer has no `email` facts, because then nobody knows"),
 }
+#: The answers after which a reply can be written anew: somebody may have answered the customer meanwhile.
+CHANGED = ("conversation_version_conflict", "conversation_changed", "approval_stale")
 TEXTS = {path: flat(path.read_text(encoding="utf-8")) for path in PLUGIN.rglob("*.md")}
 
 
@@ -72,6 +94,15 @@ TEXTS = {path: flat(path.read_text(encoding="utf-8")) for path in PLUGIN.rglob("
 def test_a_safety_rule_stands_in_its_skill_and_only_there(rule: str) -> None:
     skill, words = RULES[rule]
     assert [path for path, text in TEXTS.items() if words in text] == [skill_file(skill)]
+
+
+@pytest.mark.parametrize("path", [PLUGIN.parents[1] / "README.md", *TEXTS], ids=lambda path: path.parent.name)
+def test_wherever_a_changed_chat_is_explained_the_customer_has_to_wait_still(path) -> None:
+    """In the same table row, bullet or paragraph, so that no text sends the agent straight to a second answer."""
+    body = re.sub(r"\A---\n.*?\n---\n", "", path.read_text(encoding="utf-8"), flags=re.S)
+    for part in re.split(r"\n(?=\n|\||- |\d\. )", body):
+        if any(f"`{code}`" in part for code in CHANGED):
+            assert re.search("customer still waits|When the chat changed meanwhile", flat(part.replace("*", ""))), part
 
 
 @pytest.mark.parametrize("skill", [name for name in SKILLS if name not in {"comms", "setup"}])

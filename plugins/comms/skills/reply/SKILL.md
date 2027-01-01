@@ -11,7 +11,7 @@ Load the **comms** skill first: its rules hold here. If no comms tool is listed,
 | --- | --- | --- | --- |
 | Answer | `reply` (`conversation_id`, `expected_version`, and `body` or, on WhatsApp, a `template_id`) | `conversations:reply` and `conversations:read`; inside a reply grant, `conversations:reply` is enough | at once inside a reply grant; otherwise waits for approval |
 | Have a person check the answer first, grant or not | `prepare_reply` (the same arguments) | `conversations:reply` | waits for approval |
-| Start from the workspace's own AI | `draft_reply` (`conversation_id`) | `conversations:reply` and `conversations:read` | at once; sends nothing |
+| Start from the workspace's own AI (not available in the beta yet) | `draft_reply` (`conversation_id`) | `conversations:reply` and `conversations:read` | at once; sends nothing |
 
 ## The steps
 
@@ -24,10 +24,20 @@ Load the **comms** skill first: its rules hold here. If no comms tool is listed,
 4. Say whether the reply waits for approval or was accepted for delivery. Your replies are always recorded
    as written by AI.
 
-`draft_reply` returns `model_text_untrusted`: check it and correct it. `sources` names what it was written
-from, and `within_rules` says whether a reply under a grant may say it. With no draft, `reason` says why.
+**`draft_reply` is not available in the beta yet.** It gives no draft, and `reason` is `not_configured`. When the user
+asks for a draft from the workspace's own AI, say so, and write the draft yourself from the conversation. Once a
+workspace has that AI, `model_text_untrusted` holds its draft: check it and correct it. `sources` names what it was
+written from, and `within_rules` says whether a reply under a grant may say it. With no draft, `reason` says why.
 `not_configured`: the workspace has no AI of its own. Do not ask for a draft again; write the reply yourself.
 `suggest_handoff`: the AI wants a person to answer. Hand over, or write the reply yourself.
+
+## When the chat changed meanwhile
+
+After a `conversation_version_conflict`, a `status` `conversation_changed` or an `approval_stale`, read the conversation
+again and look for your reply first: it may have gone out already. Write a new reply only if **the customer still
+waits:** their newest message (`direction` `inbound`) is newer than the newest answer, whoever or whatever wrote it. An
+answer that is queued or on its way counts; one that failed or was refused does not. If somebody has answered, send
+nothing, and tell the user who or what it was: `provenance` says whether a person, an AI or an automation wrote it.
 
 ## An email that a person must answer
 
@@ -53,7 +63,8 @@ Read the conversation again. The reply stands in `events`, with `reply_outcome` 
 ## When it is refused
 
 - `conversation_version_conflict`, or an answer with `status` `conversation_changed`: the customer wrote again,
-  somebody acted, or this reply went out already. Read the conversation again and look for your reply first.
+  somebody acted, or this reply went out already. This call sent nothing. Go on as
+  "When the chat changed meanwhile" says.
 - `conversation_owned_by_human`: a person has the conversation. Leave it to them.
 - `trust_safety_denied`, or `action_requires_person` inside a grant: the message says why, for example a stop, or
   the AI turned off for this customer; the **reply-queue** skill explains the reasons. If it says that the recipient

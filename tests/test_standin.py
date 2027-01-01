@@ -13,7 +13,7 @@ import urllib.request
 
 import live_check
 import pytest
-from conftest import PLUGIN, TOOLS, frontmatter, load_json, skill_file
+from conftest import PLUGIN, TOOLS, flat, frontmatter, load_json, skill_file
 from mcp_probe import Standin, check, problems
 from probe_workspace import OPERATIONS, Refusal, Workspace, ident
 from tool_access import ADMINISTRATOR_DECIDES, RUNS, SCOPES
@@ -300,6 +300,42 @@ def test_a_queue_skill_checks_the_last_delivery_before_it_answers(skill: str, he
         assert "with the `version` from step 4" in plan[answer_at] and plan[check_at].startswith("4. ")
     else:
         assert "Before every `reply`" in plan[check_at]
+
+
+def still_waits(chat: dict) -> bool:
+    """What the reply skill says: the newest message from the customer is newer than the newest answer."""
+    newest = {way: max((m["created_at"] for m in chat["messages"] if m["direction"] == way), default="")
+              for way in ("inbound", "outbound")}
+    return newest["inbound"] > newest["outbound"]
+
+
+@pytest.mark.parametrize("colleague_answers", [True, False])
+def test_after_a_conflict_the_chat_shows_whether_the_customer_still_waits(
+        standin: Standin, call: Client, colleague_answers: bool) -> None:
+    """The server takes a second answer that names the new version, so the skills have to look at who wrote last."""
+    granted(standin, "reply")
+    chat = ident("delivery")
+    written_for = call("get_reply_context", conversation_id=chat)["version"]
+    if colleague_answers:
+        standin.workspace.person_answers(chat, "Yes, on Friday.")
+    else:
+        standin.workspace.customer_writes(chat, "And what does it cost?")
+    with pytest.raises(Refused, match="conversation_version_conflict"):
+        call("reply", conversation_id=chat, expected_version=written_for, body="Yes.")
+    now = call("get_conversation", conversation_id=chat)
+    assert still_waits(now) is not colleague_answers
+    newest = max(now["messages"], key=lambda message: message["created_at"])
+    assert newest["provenance"] == ("human" if colleague_answers else None)
+    assert call("reply", conversation_id=chat, expected_version=now["conversation"]["version"], body="Yes.")["reply_id"]
+
+
+def test_no_step_of_the_queue_leads_from_a_changed_chat_straight_to_a_new_answer() -> None:
+    text = flat(frontmatter(skill_file("reply-queue"))[1])
+    for step in steps("reply-queue", "One round"):
+        assert not re.search(r"(?:go back to|start again at) step", step), step
+    [back] = re.findall(r"[^.]*go back to step 3[^.]*\.", text, re.I)
+    assert "only if" in back and "the customer still waits" in back
+    assert "`conversation_version_conflict`" in text.split(back)[0][-300:]
 
 
 def test_a_reply_to_an_older_version_is_refused(standin: Standin, call: Client) -> None:

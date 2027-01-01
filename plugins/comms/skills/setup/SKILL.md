@@ -32,7 +32,7 @@ answer customers.
 | Scope | Lets your agent |
 | --- | --- |
 | `conversations:read` | List, search and read conversations and their pictures; see the counts, the reply queue, the shared tags and the saved replies |
-| `conversations:reply` | Reply, or prepare a reply. To reply without a `reply` grant, or to ask the workspace's own AI for a draft, the key also needs `conversations:read` |
+| `conversations:reply` | Reply, or prepare a reply. To reply without a `reply` grant, or to ask the workspace's own AI for a draft (not available in the beta yet), the key also needs `conversations:read` |
 | `conversations:manage` | Escalate, hand off, resolve, assign, reopen, note and tag conversations |
 | `communications:read` | Read sent and received messages, their delivery and the message templates |
 | `communications:send` | Prepare a new SMS, WhatsApp or email message (not available in the beta yet) |
